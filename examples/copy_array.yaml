@@ -1,0 +1,18 @@
+# Исходный массив [17, 42, 99] в ячейках 10–12.
+- load: 17
+- store: 10
+- load: 42
+- store: 11
+- load: 99
+- store: 12
+
+# Копирование в ячейки 20–22.
+- load: 10
+- read
+- store: 20
+- load: 11
+- read
+- store: 21
+- load: 12
+- read
+- store: 22
