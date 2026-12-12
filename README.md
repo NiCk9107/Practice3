@@ -1,8 +1,7 @@
 # Конфигурационное управление · Практическая работа № 3
 
-Вариант 4, группа ИКБО-32-25. Проект для учебной виртуальной машины
-с аккумулятором. Ассемблер преобразует команды из YAML в список объектов
-`Instruction` с полями `A` и `B`, а затем записывает машинный код.
+Вариант 4, группа ИКБО-32-25. Ассемблер переводит YAML в машинный код,
+а интерпретатор выполняет его и сохраняет дамп памяти в JSON.
 
 ## Установка и запуск
 
@@ -10,11 +9,13 @@
 
 ```powershell
 py -3 -m pip install -r requirements.txt
-.\run.bat assemble examples/specification.yaml specification.bin --test
+New-Item -ItemType Directory -Force build | Out-Null
+.\run.bat assemble examples/specification.yaml build/specification.bin --test
 py -3 -m unittest discover -s tests -v
 ```
 
-В Linux и macOS используйте `python3` вместо `py -3` и `./run.sh` вместо `.\run.bat`.
+В Linux и macOS используйте `python3` вместо `py -3`,
+`./run.sh` вместо `.\run.bat` и `mkdir -p build` для каталога результатов.
 
 ## Язык ассемблера
 
@@ -39,9 +40,15 @@ py -3 -m unittest discover -s tests -v
 Каждая команда занимает четыре байта. Если есть операнд, командное слово
 равно `A | (B << 7)`, иначе слово равно `A`. Сначала записывается младший байт.
 
-Флаг `--fields` выводит поля из промежуточного представления.
+Флаг `--fields` выводит поля списка объектов `Instruction`.
+На первом этапе этот вывод включался флагом `--test`.
+
+```powershell
+.\run.bat assemble examples/specification.yaml build/specification.bin --fields
+```
 
 ```text
+Ассемблировано команд: 4
 A=73, B=889
 A=96
 A=32, B=774
@@ -68,9 +75,9 @@ A=57, B=466
 заканчивается после последней команды.
 
 ```powershell
-.\run.bat assemble examples/copy_array.yaml copy_array.bin
-.\run.bat interpret copy_array.bin copy_array.json 20 22
-Get-Content copy_array.json
+.\run.bat assemble examples/copy_array.yaml build/copy_array.bin
+.\run.bat interpret build/copy_array.bin build/copy_array.json 20 22
+Get-Content build/copy_array.json
 ```
 
 ```json
@@ -89,9 +96,9 @@ Get-Content copy_array.json
 адресу. Программа `examples/compare.yaml` проверяет три случая.
 
 ```powershell
-.\run.bat assemble examples/compare.yaml compare.bin
-.\run.bat interpret compare.bin compare.json 31 33
-Get-Content compare.json
+.\run.bat assemble examples/compare.yaml build/compare.bin
+.\run.bat interpret build/compare.bin build/compare.json 31 33
+Get-Content build/compare.json
 ```
 
 | Выражение | Адрес | Результат |
@@ -99,3 +106,42 @@ Get-Content compare.json
 | `35 > 34` | 31 | 1 |
 | `34 > 34` | 32 | 0 |
 | `33 > 34` | 33 | 0 |
+
+## Сравнение вектора из шести элементов с числом 34
+
+Элементы лежат в ячейках 100–105, число 34 — в ячейке 106. Для каждого
+элемента программа загружает его адрес, читает значение, выполняет `gt: 106`
+и записывает 0 или 1 обратно в ту же ячейку.
+
+```powershell
+.\run.bat assemble examples/vector_mixed.yaml build/vector_mixed.bin
+.\run.bat interpret build/vector_mixed.bin build/vector_mixed.json 100 105
+Get-Content build/vector_mixed.json
+```
+
+| Программа | Исходный вектор | Результат в ячейках 100–105 |
+| --- | --- | --- |
+| `vector_mixed.yaml` | `[10, 34, 35, 100, 0, 33]` | `[0, 0, 1, 1, 0, 0]` |
+| `vector_all_false.yaml` | `[0, 34, 2, 33, 12, 34]` | `[0, 0, 0, 0, 0, 0]` |
+| `vector_all_true.yaml` | `[35, 36, 55, 100, 1024, 8388607]` | `[1, 1, 1, 1, 1, 1]` |
+
+Для двух других программ замените `vector_mixed` в командах на имя
+нужного примера без расширения. Автоматический тест запускает ассемблер
+и интерпретатор для всех трёх YAML-файлов и проверяет каждый адрес дампа.
+
+## Структура проекта и история
+
+- `src/` — CLI, разбор YAML, представление команд, бинарный код и интерпретатор.
+- `examples/` — спецификация, копирование массива, проверка `gt` и три вектора.
+- `tests/` — автоматические проверки на `unittest`.
+- `build/` — локальные результаты запуска, исключённые из Git.
+
+История содержит пять коммитов, по одному для каждого этапа.
+Команда `git log --reverse --oneline` показывает их в порядке выполнения.
+Для публикации истории создайте пустой публичный Git-репозиторий и
+выполните из папки проекта команды с его адресом.
+
+```sh
+git remote add origin https://github.com/USERNAME/REPOSITORY.git
+git push -u origin main
+```

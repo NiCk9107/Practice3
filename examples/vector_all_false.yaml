@@ -1,0 +1,43 @@
+# Число для сравнения хранится по адресу 106.
+- load: 34
+- store: 106
+
+# Исходный вектор [0, 34, 2, 33, 12, 34] в ячейках 100–105.
+- load: 0
+- store: 100
+- load: 34
+- store: 101
+- load: 2
+- store: 102
+- load: 33
+- store: 103
+- load: 12
+- store: 104
+- load: 34
+- store: 105
+
+# Для каждого элемента сравниваем с 34 и пишем по прежнему адресу.
+- load: 100
+- read
+- gt: 106
+- store: 100
+- load: 101
+- read
+- gt: 106
+- store: 101
+- load: 102
+- read
+- gt: 106
+- store: 102
+- load: 103
+- read
+- gt: 106
+- store: 103
+- load: 104
+- read
+- gt: 106
+- store: 104
+- load: 105
+- read
+- gt: 106
+- store: 105
