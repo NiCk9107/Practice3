@@ -49,3 +49,8 @@ class InterpreterTest(unittest.TestCase):
     def test_unknown_opcode(self):
         with self.assertRaisesRegex(ValueError, "неизвестный код операции"):
             VirtualMachine(bytes.fromhex("7F 00 00 00")).run()
+
+    def test_strict_greater_than(self):
+        source = (EXAMPLES / "compare.yaml").read_text(encoding="utf-8")
+        vm = run_source(source)
+        self.assertEqual(vm.dump(30, 33), {30: 34, 31: 1, 32: 0, 33: 0})

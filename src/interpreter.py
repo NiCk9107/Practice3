@@ -32,6 +32,10 @@ class VirtualMachine:
                 self.accumulator = self.read_cell(self.accumulator)
             case Instruction(Opcode.STORE, int(address)):
                 self._data[address] = self.accumulator
+            case Instruction(Opcode.GT, int(address)):
+                self.accumulator = int(
+                    self.accumulator > self.read_cell(address)
+                )
             case _:
                 raise ValueError("неподдерживаемая команда")
 

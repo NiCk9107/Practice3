@@ -82,3 +82,20 @@ Get-Content copy_array.json
 ```
 
 Исходный массив занимает адреса 10–12 и сохраняет свои значения.
+
+## Проверка операции «больше»
+
+Команда `gt` сравнивает значение аккумулятора с ячейкой по указанному
+адресу. Программа `examples/compare.yaml` проверяет три случая.
+
+```powershell
+.\run.bat assemble examples/compare.yaml compare.bin
+.\run.bat interpret compare.bin compare.json 31 33
+Get-Content compare.json
+```
+
+| Выражение | Адрес | Результат |
+| --- | ---: | ---: |
+| `35 > 34` | 31 | 1 |
+| `34 > 34` | 32 | 0 |
+| `33 > 34` | 33 | 0 |
